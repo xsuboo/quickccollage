@@ -29,7 +29,14 @@ find out/classes -name '*.class' -print0 | xargs -0 "$tools/d8" --release --min-
 zip -q -j out/raw.apk out/dex/classes.dex
 "$tools/zipalign" -f -p 4 out/raw.apk out/aligned.apk
 
-keytool -genkeypair -keystore out/key.p12 -storetype PKCS12 -storepass xcollage -alias app \
-  -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=XCollage"
+# The signing key lives in a draft release, which only people who can edit this
+# repository can see. Reusing it lets a new APK install over the old one.
+if gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -qx signing-key; then
+  gh release download signing-key --pattern key.p12 --dir out
+else
+  keytool -genkeypair -keystore out/key.p12 -storetype PKCS12 -storepass xcollage -alias app \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=XCollage"
+  gh release create signing-key out/key.p12 --draft --title "Signing key - do not publish or delete" --notes "Needed for app updates."
+fi
 "$tools/apksigner" sign --ks out/key.p12 --ks-pass pass:xcollage --out XCollage.apk out/aligned.apk
 "$tools/apksigner" verify --verbose XCollage.apk

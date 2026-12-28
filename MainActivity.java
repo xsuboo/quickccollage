@@ -51,7 +51,17 @@ public class MainActivity extends Activity {
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             // Only the app's own page may run here, because it can write to the gallery.
-            return !r.getUrl().toString().startsWith(home);
+            // Links to other sites open in the phone's browser.
+            Uri to = r.getUrl();
+            if (to.toString().startsWith(home)) return false;
+            if (r.hasGesture() && "https".equals(to.getScheme())) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, to));
+                } catch (RuntimeException e) {
+                    // No browser on this phone.
+                }
+            }
+            return true;
         }
 
         @Override
