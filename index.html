@@ -6,6 +6,9 @@
 <title>ပုံတွဲ – 16:9 Collage</title>
 <meta name="description" content="ဓာတ်ပုံ ၂ ပုံ သို့မဟုတ် ၃ ပုံကို 16:9 collage တွဲပြီး WebP နဲ့ သိမ်းပါ။">
 <meta name="theme-color" content="#e4ebe8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#e4ebe8;--panel:#f6f9f7;--ink:#12312c;--soft:#4c655f;--line:#b9c9c3;--accent:#0b6b5a;--on:#fff;--bad:#a32a1c}
 *{box-sizing:border-box}
@@ -41,6 +44,7 @@ input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line
 <body>
 <main>
 <header><h1>ပုံတွဲ</h1><span>16:9 · 1200×675</span></header>
+<button type="button" id="install" hidden style="width:100%;margin-bottom:10px">App အဖြစ် ဖုန်းထဲထည့်ရန်</button>
 <canvas id="cv" width="1200" height="675" tabindex="0" aria-label="ပုံတွဲ အစမ်းကြည့်ကွက်။ မြှားခလုတ်နဲ့ ရွေးထားတဲ့ပုံကို ရွှေ့နိုင်သည်။"></canvas>
 <p class="hint">ကွက်လပ်ကို နှိပ်ပြီး ပုံထည့်ပါ။ ပုံကို ဆွဲရွှေ့ပါ၊ လက်နှစ်ချောင်းနဲ့ ချဲ့ပါ။</p>
 <input id="file" type="file" accept="image/*" multiple hidden>
@@ -279,6 +283,12 @@ $('save').onclick = async () => {
 };
 ui();
 logo.decode().then(draw, () => {});
+
+let ask = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').onclick = async () => { if (!ask) return; const a = ask; ask = null; $('install').hidden = true; await a.prompt(); };
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
