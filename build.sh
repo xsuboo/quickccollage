@@ -3,6 +3,8 @@
 set -euo pipefail
 owner="${GITHUB_REPOSITORY%%/*}"
 home="https://${owner,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+# GitHub Pages keeps a custom domain in the CNAME file.
+if [ -s CNAME ]; then home="https://$(tr -d '[:space:]' < CNAME)/"; fi
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 platform=$(ls -d "$ANDROID_HOME"/platforms/android-* | grep -E 'android-[0-9.]+$' | sort -V | tail -1)
 for v in 34 35 36; do [ -f "$ANDROID_HOME/platforms/android-$v/android.jar" ] && platform="$ANDROID_HOME/platforms/android-$v"; done

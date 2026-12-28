@@ -13,6 +13,8 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     try {
       const res = await fetch(r.url, { cache: 'no-cache' });
+      // The site moved to another address, so send the visitor there.
+      if (res.redirected) return Response.redirect(res.url);
       if (res.ok) await c.put(r.url.split('?')[0], res.clone());
       return res;
     } catch {
