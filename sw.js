@@ -1,6 +1,6 @@
 // Uses the newest version when online and the saved copy when offline.
 const CACHE = 'xsuboo-collage';
-const FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
